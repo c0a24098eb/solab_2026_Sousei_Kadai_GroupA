@@ -1,0 +1,35 @@
+# =============================================================================
+# local.properties.sample — サンプルファイル（このファイルは Git に上がってよい）
+#
+# 使い方:
+#   1. このファイルを local.properties にコピーする
+#        Windows PowerShell :  Copy-Item local.properties.sample local.properties
+#        macOS / Linux      :  cp local.properties.sample local.properties
+#   2. 下の各項目を自分の環境・キーに書き換える
+#
+# local.properties は .gitignore 済みなので、キーを書いても Git には上がらない。
+# （このファイルに実際のキーを書かないこと！このファイルは共有される）
+#
+# 値の読み取り元: app/build.gradle がこのファイルを読み、BuildConfig 経由で
+# Java コードに渡す。キーを変えたら必ず Rebuild すること（BuildConfig が
+# コンパイル時に焼き込まれるため）。
+# =============================================================================
+
+# --- Android SDK の場所（Android Studio が自動で書く項目） -------------------
+# 自分の環境のパスに書き換えること。Windows では \ を \\ に、: を \: に
+# エスケープする必要がある点に注意（コピペで済むので普通は触らない）。
+sdk.dir=C\:\\Users\\<ユーザー名>\\AppData\\Local\\Android\\Sdk
+
+# --- LLM（Azure OpenAI Responses API） --------------------------------------
+# Azure ポータル → Azure OpenAI リソース →「キーとエンドポイント」から取得。
+AI_API_KEY=あなたのAzureOpenAIキー
+# エンドポイント。/openai/responses に api-version を付ける形式にすること。
+AI_URL=https://YOUR-RESOURCE.openai.azure.com/openai/responses?api-version=2025-04-01-preview
+# デプロイ名（モデル名ではない点に注意。Azure OpenAI ではデプロイを作成する必要がある）
+AI_MODEL=gpt-4o-mini
+
+# --- VOICEVOX（音声合成サーバー） --------------------------------------------
+# VOICEVOX プロキシを運営している人に教えてもらうこと。
+VOICEVOX_API_KEY=あなたのVOICEVOXキー
+# https:// であること（Android 6.0 実機テストを想定しているため http は不可）。
+VOICEVOX_BASE_URL=https://YOUR-HOST/voicevox

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- あらて HTTPS のみ許可。誤って http:// の URL を指定すると
+         CLEARTEXT communication ... not permitted 例外で即検知できる -->
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

@@ -1,0 +1,90 @@
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+// ---------------------------------------------------------------------------
+// 秘密情報（API キーなど）は local.properties に書く。
+// このファイルは .gitignore 済みなので Git に上がらない。
+// ここから BuildConfig 経由で Java コードに渡す。
+// ---------------------------------------------------------------------------
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
+}
+def prop = { String key, String fallback = '' ->
+    localProperties.getProperty(key, fallback)
+}
+
+// キーが未設定のままビルドすると、アプリ実行時に 401 エラーで止まって
+// 原因がわかりにくい。ビルド中に気付けるよう警告を出しておく。
+if (prop('AI_API_KEY').isEmpty() || prop('VOICEVOX_API_KEY').isEmpty()) {
+    logger.warn("""
+        **********************************************************
+        [警告] API キーが未設定です。
+        local.properties.sample を local.properties にコピーし、
+        AI_API_KEY と VOICEVOX_API_KEY を設定してください。
+        **********************************************************""")
+}
+
+android {
+    namespace 'com.example.gptvoicevoxapplication'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.example.gptvoicevoxapplication"
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // local.properties の値をアプリから BuildConfig.AI_API_KEY などで参照できるようにする
+        buildConfigField "String", "AI_API_KEY", "\"${prop('AI_API_KEY')}\""
+        buildConfigField "String", "AI_URL", "\"${prop('AI_URL', 'https://YOUR-RESOURCE.openai.azure.com/openai/responses?api-version=2025-04-01-preview')}\""
+        buildConfigField "String", "AI_MODEL", "\"${prop('AI_MODEL', 'gpt-4o-mini')}\""
+        buildConfigField "String", "VOICEVOX_API_KEY", "\"${prop('VOICEVOX_API_KEY')}\""
+        buildConfigField "String", "VOICEVOX_BASE_URL", "\"${prop('VOICEVOX_BASE_URL', 'https://YOUR-HOST/voicevox')}\""
+    }
+
+    buildFeatures {
+        buildConfig true // BuildConfig クラスを生成するように有効化する（AGP 8 以降は明示的に必要）
+    }
+
+    packaging {
+        resources {
+            excludes += 'META-INF/CONTRIBUTORS.md'
+            excludes += 'META-INF/LICENSE.md'
+            excludes += 'META-INF/NOTICE.md'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+
+    implementation libs.appcompat
+    implementation libs.material
+    implementation libs.activity
+    implementation libs.constraintlayout
+    testImplementation libs.junit
+    androidTestImplementation libs.ext.junit
+    androidTestImplementation libs.espresso.core
+
+    implementation 'com.squareup.okhttp3:okhttp:4.10.0'
+    implementation 'com.google.code.gson:gson:2.8.9'
+
+    // 日本語形態素解析ライブラリ (Kuromoji)
+    implementation 'com.atilika.kuromoji:kuromoji-ipadic:0.9.0'
+}
